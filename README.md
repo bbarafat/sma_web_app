@@ -16,7 +16,7 @@ A multi-ETF trend-following strategy with:
 - Rolling metrics and parameter sensitivity analysis
 
 ## Demo
-Deployed on Streamlit Community Cloud (link here after deployment).
+Deployed on Streamlit Community Cloud (https://smawebapp.streamlit.app/).
 
 ## Strategy Summary
 - **Universe:** User-selected ETFs
