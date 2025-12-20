@@ -4,7 +4,7 @@ import pandas as pd
 def drawdown(equity):
     return equity / equity.cummax() - 1
 
-def per_stats(returns, equity):
+def perf_stats(returns, equity):
     ann = 252
     return pd.Series({
         "CAGR": equity.iloc[-1]**(ann/ len(equity)) - 1,

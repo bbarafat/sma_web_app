@@ -25,7 +25,12 @@ def run_backtest(
     """
 
     # Data
-    prices, dropped = load_prices(tickers,start,end)
+    prices, dropped, source = load_prices(tickers,start,end)
+    if prices.empty or prices.shape[1] == 0:
+        raise ValueError(
+        "No valid price data available. "
+        "This is likely due to rate limiting or missing ETF data."
+    )
     returns = prices.pct_change().dropna()
 
     #Buy and hold benchmark
@@ -83,5 +88,6 @@ def run_backtest(
         "vol_scaler": vol_scaler,
         "stats": stats,
         "dropped_tickers": dropped,
-        "drawdown": drawdown(strat_equity)
+        "drawdown": drawdown(strat_equity),
+        "data source": source
     }
