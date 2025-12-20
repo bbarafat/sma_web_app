@@ -1,0 +1,16 @@
+name: web_app
+channels:
+  - conda-forge
+dependencies:
+  - plotly
+  - streamlit
+  - yfinance
+  - python
+  - pandas
+  - numpy
+  - pyarrow
+  - polars
+  - altair-all
+  - seaborn
+  - matplotlib
+prefix: /Users/arafat/miniforge3/envs/web_app
