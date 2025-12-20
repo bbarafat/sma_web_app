@@ -4,4 +4,4 @@ numpy
 plotly==5.18.0
 yfinance
 pyarrow
-requests 
+requests
