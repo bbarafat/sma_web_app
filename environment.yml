@@ -13,4 +13,5 @@ dependencies:
   - altair-all
   - seaborn
   - matplotlib
-prefix: /Users/arafat/miniforge3/envs/web_app
+  - requests
+
