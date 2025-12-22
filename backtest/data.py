@@ -8,6 +8,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 def load_prices_stooq(tickers, start, end):
     """
     Load daily close prices from Stooq (fallback source).
+    Stooq uses Polish column names: Data (Date), Zamkniecie (Close)
     """
     series = []
 
@@ -16,46 +17,64 @@ def load_prices_stooq(tickers, start, end):
             url = f"https://stooq.com/q/d/l/?s={t.lower()}.us&i=d"
             df = pd.read_csv(url)
             
-            # Check if DataFrame is empty
+            # Debug output
+            print(f"Stooq columns for {t}: {df.columns.tolist()}")
+            
             if df.empty:
-                print(f"Warning: No data returned for {t} from Stooq")
+                print(f"Warning: No data for {t}")
                 continue
             
-            # Handle different possible date column names
+            # Stooq uses Polish column names
+            # Common formats: "Data" or "Date" for date, "Zamkniecie" or "Close" for close
             date_col = None
-            for col_name in ["Date", "date", "Data"]:  # "Data" is Polish for Date
-                if col_name in df.columns:
-                    date_col = col_name
+            close_col = None
+            
+            # Find date column
+            for col in df.columns:
+                col_lower = col.lower()
+                if col_lower in ['date', 'data']:
+                    date_col = col
+                    break
+            
+            # Find close column  
+            for col in df.columns:
+                col_lower = col.lower()
+                if col_lower in ['close', 'zamkniecie']:
+                    close_col = col
                     break
             
             if date_col is None:
-                print(f"Warning: No date column found for {t}. Columns: {df.columns.tolist()}")
+                print(f"Error: No date column for {t}. Columns: {df.columns.tolist()}")
                 continue
-            
-            # Handle different possible close column names
-            close_col = None
-            for col_name in ["Close", "close", "Zamkniecie"]:  # "Zamkniecie" is Polish for Close
-                if col_name in df.columns:
-                    close_col = col_name
-                    break
-            
+                
             if close_col is None:
-                print(f"Warning: No close column found for {t}. Columns: {df.columns.tolist()}")
+                print(f"Error: No close column for {t}. Columns: {df.columns.tolist()}")
                 continue
             
-            df[date_col] = pd.to_datetime(df[date_col])
+            # Convert and set index
+            df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
+            df = df.dropna(subset=[date_col])
             df = df.set_index(date_col).sort_index()
-
+            
+            # Get close prices
             s = df[close_col]
+            s = pd.to_numeric(s, errors='coerce')
+            s = s.dropna()
+            
+            if s.empty:
+                print(f"Warning: No valid prices for {t}")
+                continue
+            
             s.name = t 
             series.append(s)
+            print(f"✓ Loaded {len(s)} prices for {t} from Stooq")
             
         except Exception as e:
-            print(f"Error loading {t} from Stooq: {str(e)}")
+            print(f"Error loading {t} from Stooq: {type(e).__name__}: {str(e)}")
             continue
 
     if not series:
-        raise ValueError("Failed to load any data from Stooq for any ticker")
+        raise ValueError("Failed to load any data from Stooq")
 
     prices = pd.concat(series, axis=1)
     prices = prices.loc[start:end]
